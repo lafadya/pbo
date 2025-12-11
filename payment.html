@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pembayaran Premium MUSICKU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background: linear-gradient(135deg, #121212 0%, #303030 100%);
+            color: #f0f0f0; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .payment-box { 
+            background-color: rgba(36, 36, 36, 0.9); 
+            padding: 40px; 
+            border-radius: 15px; 
+            width: 450px; 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); 
+            border: 1px solid #444;
+        }
+        .payment-box h1 { 
+            color: #e6b34b; /* Emas */
+            margin-bottom: 10px; 
+            font-size: 28px; 
+            font-weight: 700;
+        }
+        .payment-box h2 { 
+            color: #f0f0f0; 
+            font-size: 20px;
+            margin-bottom: 25px;
+        }
+
+        .price-tag {
+            background-color: #242424;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .method-list {
+            list-style: none;
+            padding: 0;
+        }
+        .method-list li {
+            background-color: #333333;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border 0.2s;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+        .method-list li:hover {
+            background-color: #3a3a3a;
+        }
+        
+        /* STYLE KETIKA TERPILIH */
+        .method-list li.selected {
+            background-color: #3a3a3a;
+            border: 1px solid #e6b34b; /* Border Emas */
+        }
+        
+        /* DETAIL INPUT FORM */
+        #payment-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #1c1c1c;
+            border-radius: 8px;
+            border-left: 3px solid #e6b34b;
+        }
+        #payment-details input, #payment-details select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            background-color: #333333;
+            color: #f0f0f0;
+            box-sizing: border-box;
+        }
+        
+        /* Style untuk VA Number */
+        .va-number {
+            background-color: #242424;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            border: 1px dashed #e6b34b;
+            margin-top: 15px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 500px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 25px;
+        }
+        .btn-pay { background-color: #e6b34b; color: #111111; }
+        .btn-pay:hover { background-color: #d89f3a; transform: translateY(-1px); }
+        .btn-cancel { 
+            background: none; 
+            color: #aaaaaa; 
+            margin-top: 10px;
+            border: 1px solid #aaaaaa;
+            font-weight: 400;
+        }
+        .btn-cancel:hover {
+            color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-box">
+        <h1>💳 Selesaikan Pembayaran</h1>
+        <h2 style="color: #aaaaaa;">Upgrade ke MUSICKU Premium</h2>
+
+        <div class="price-tag">
+            Hanya Rp 49.900 / bulan
+        </div>
+
+        <p style="font-weight: 600; margin-bottom: 15px;">Pilih Metode Pembayaran:</p>
+        
+        <ul class="method-list" id="method-list">
+            <li data-method="bank">🏦 Transfer Bank (BCA / Mandiri)</li>
+            <li data-method="card">💳 Kartu Kredit / Debit (Visa, Mastercard)</li>
+            <li data-method="ewallet">📱 E-Wallet (Gopay, OVO, Dana)</li>
+            <li data-method="retail">🏪 Gerai Ritel (Indomaret / Alfamart)</li>
+        </ul>
+        
+        <div id="payment-details">
+            <p style="color: #aaaaaa;">Pilih metode pembayaran di atas untuk mengisi detail.</p>
+        </div>
+
+        <a href="#" id="pay-link" style="text-decoration: none;">
+            <button class="action-button btn-pay" disabled id="pay-button">KONFIRMASI & PROSES</button>
+        </a>
+
+        <a href="{{ url_for('upgrade_premium') }}" style="text-decoration: none;">
+            <button class="action-button btn-cancel">Batal</button>
+        </a>
+    </div>
+
+<script>
+    const methodList = document.getElementById('method-list');
+    const paymentDetails = document.getElementById('payment-details');
+    const payButton = document.getElementById('pay-button');
+    const payLink = document.getElementById('pay-link');
+    
+    // Fungsi untuk menghasilkan VA Number acak
+    function generateVANumber(prefix) {
+        // Menghasilkan 10 digit acak
+        let digits = '';
+        for (let i = 0; i < 10; i++) {
+            digits += Math.floor(Math.random() * 10);
+        }
+        return `${prefix}-${digits}`;
+    }
+
+    // Default: tombol bayar dinonaktifkan
+    payLink.href = "#";
+    payButton.disabled = true;
+
+    methodList.addEventListener('click', function(event) {
+        const selectedItem = event.target.closest('li');
+        if (!selectedItem) return;
+
+        // 1. Reset state
+        methodList.querySelectorAll('li').forEach(item => {
+            item.classList.remove('selected');
+        });
+        selectedItem.classList.add('selected');
+
+        const method = selectedItem.getAttribute('data-method');
+        
+        // 2. Tampilkan form detail yang sesuai
+        renderPaymentForm(method);
+        
+        // 3. Aktifkan tombol pembayaran
+        payButton.disabled = false;
+        payButton.innerText = "KONFIRMASI & PROSES";
+        payLink.href = "#"; 
+    });
+
+    function renderPaymentForm(method) {
+        let formContent = '';
+        
+        switch (method) {
+            case 'bank':
+                formContent = `
+                    <p style="font-weight: 600; color: #e6b34b;">Detail Transfer Bank</p>
+                    <input type="text" placeholder="Nama Pemilik Rekening" id="bank-name" required>
+                    <select id="bank-select" required onchange="displayVANumber()">
+                        <option value="">Pilih Bank</option>
+                        <option value="BCA">BCA (Simulasi VA)</option>
+                        <option value="Mandiri">Mandiri (Simulasi VA)</option>
+                    </select>
+                    <div id="va-display-area" style="margin-top: 15px; min-height: 50px;">
+                        <p style="color: #aaaaaa; font-size: 14px;">Nomor VA akan muncul setelah memilih bank.</p>
+                    </div>
+                `;
+                break;
+            case 'card':
+                formContent = `
+                    <p style="font-weight: 600; color: #e6b34b;">Detail Kartu Kredit/Debit</p>
+                    <input type="text" placeholder="Nomor Kartu" maxlength="16" required>
+                    <input type="text" placeholder="Nama Pemilik Kartu" required>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="MM/YY" style="width: 50%;" maxlength="5" required>
+                        <input type="text" placeholder="CVV" style="width: 50%;" maxlength="3" required>
+                    </div>
+                `;
+                break;
+            case 'ewallet':
+                formContent = `
+                    <p style="font-weight: 600; color: #e6b34b;">Detail E-Wallet</p>
+                    <select required>
+                        <option value="">Pilih E-Wallet</option>
+                        <option value="gopay">Gopay</option>
+                        <option value="ovo">OVO</option>
+                        <option value="dana">Dana</option>
+                    </select>
+                    <input type="tel" placeholder="Nomor Telepon (Contoh: 0812xxxx)" required>
+                `;
+                break;
+            case 'retail':
+                formContent = `
+                    <p style="font-weight: 600; color: #e6b34b;">Detail Gerai Ritel</p>
+                    <select required>
+                        <option value="">Pilih Gerai</option>
+                        <option value="indomaret">Indomaret</option>
+                        <option value="alfamart">Alfamart</option>
+                    </select>
+                    <p class="va-number" style="border: 1px dashed #aaaaaa; color: #aaaaaa; font-weight: normal;">Kode pembayaran akan muncul setelah konfirmasi.</p>
+                `;
+                break;
+        }
+        
+        paymentDetails.innerHTML = formContent;
+        // Jika ada VA display, pastikan ia di-render
+        if (method === 'bank') {
+            document.getElementById('bank-select').onchange = displayVANumber;
+        }
+    }
+
+    // Fungsi JS untuk menampilkan VA Number setelah bank dipilih
+    function displayVANumber() {
+        const bankSelect = document.getElementById('bank-select');
+        const vaDisplayArea = document.getElementById('va-display-area');
+        const selectedBank = bankSelect.value;
+        
+        if (selectedBank) {
+            const prefix = selectedBank === 'BCA' ? '7001' : '8008';
+            const vaNumber = generateVANumber(prefix);
+
+            vaDisplayArea.innerHTML = `
+                <p style="color: #aaaaaa; font-size: 14px; margin-bottom: 5px;">Nomor Virtual Account ${selectedBank}:</p>
+                <div class="va-number">${vaNumber}</div>
+                <p style="color: #aaaaaa; font-size: 14px; margin-top: 5px;">Silakan transfer sebelum 24 jam.</p>
+            `;
+            // Setelah VA muncul, tombol berubah menjadi link login Premium
+            payLink.href = "{{ url_for('daftar_lagu', user_type='premium') }}";
+            payButton.innerText = "SAYA SUDAH BAYAR (KLIK UNTUK LOGIN PREMIUM)";
+
+        } else {
+            vaDisplayArea.innerHTML = `<p style="color: #aaaaaa; font-size: 14px;">Nomor VA akan muncul setelah memilih bank.</p>`;
+            payLink.href = "#";
+            payButton.innerText = "KONFIRMASI & PROSES";
+        }
+    }
+    
+    // Logic untuk mengontrol tombol KONFIRMASI jika metode pembayaran lain dipilih
+    payButton.onclick = function(e) {
+        const selectedMethod = methodList.querySelector('li.selected');
+        
+        // Jika belum memilih VA (atau metode lain) dan tombol masih berbunyi KONFIRMASI & PROSES
+        if (payButton.innerText === "KONFIRMASI & PROSES" && selectedMethod) {
+             // Jika metode bank dipilih, panggil fungsi VA untuk menampilkan VA
+            if (selectedMethod.getAttribute('data-method') === 'bank') {
+                const bankSelect = document.getElementById('bank-select');
+                if (bankSelect && bankSelect.value) {
+                    displayVANumber(); // Memastikan VA muncul
+                }
+            }
+             // Untuk metode selain bank, langsung arahkan ke simulasi premium
+             if (selectedMethod.getAttribute('data-method') !== 'bank') {
+                 payLink.href = "{{ url_for('daftar_lagu', user_type='premium') }}";
+                 payButton.innerText = "SAYA SUDAH BAYAR (KLIK UNTUK LOGIN PREMIUM)";
+             }
+            
+            e.preventDefault(); // Cegah aksi link default
+            return;
+        }
+        // Jika sudah mode "SAYA SUDAH BAYAR", biarkan link (payLink.href) yang bekerja
+    };
+</script>
+</body>
+</html>

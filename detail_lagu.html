@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSICKU - {{ lagu.judul }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* AESTHETIC MUSIC THEME CSS */
+        body { background-color: #1c1c1c; color: #f0f0f0; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 80px; }
+        .main-layout { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+        .sidebar { background-color: #111111; padding: 20px 10px; border-right: 1px solid #333333; }
+        .sidebar a { color: #aaaaaa; text-decoration: none; display: block; padding: 10px; border-radius: 5px; margin-bottom: 5px; }
+        .header { background-color: #111111; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #333333; }
+        .header span { color: #e6b34b; font-weight: bold; margin-right: 20px; }
+        .content { padding: 30px; }
+
+        /* HEADER DETAIL LAGU (Tampilan Membesar) */
+        .detail-header {
+            display: flex;
+            align-items: flex-end; 
+            padding: 50px 0;
+            background: linear-gradient(180deg, rgba(230, 179, 75, 0.4) 0%, #1c1c1c 100%); 
+        }
+        .detail-cover {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            box-shadow: 0 4px 60px rgba(0, 0, 0, 0.5);
+            margin-right: 30px;
+            border-radius: 5px;
+        }
+        .detail-info h1 {
+            font-size: 80px;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+            color: #f0f0f0;
+        }
+        .detail-info p {
+            font-size: 16px;
+            color: #aaaaaa;
+            margin-top: 10px;
+        }
+
+        /* Kontrol Detail */
+        .detail-controls {
+            padding-top: 20px;
+        }
+        .detail-controls button {
+            background-color: #e6b34b; 
+            color: #111111; 
+            padding: 15px 30px; 
+            border: none; 
+            border-radius: 500px; 
+            font-size: 18px; 
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .detail-controls button:hover {
+            background-color: #d89f3a;
+            transform: scale(1.05);
+        }
+        .detail-controls a {
+             color: #aaaaaa; 
+             text-decoration: none;
+             transition: color 0.2s;
+        }
+        .detail-controls a:hover {
+            color: #f0f0f0;
+        }
+
+        /* Daftar Lagu Terkait */
+        .related-songs-table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+        .related-songs-table th, .related-songs-table td { padding: 10px; text-align: left; border-top: 1px solid #333333; }
+        .play-btn { color: #e6b34b; text-decoration: none; font-weight: bold; }
+
+        /* Player Bar CSS */
+        .player-bar { background-color: #111111; border-top: 1px solid #333333; position: fixed; bottom: 0; left: 0; width: 100%; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; height: 80px; z-index: 20; }
+        .player-info { display: flex; align-items: center; }
+        .player-cover { width: 60px; height: 60px; object-fit: cover; margin-right: 15px; }
+        .player-controls button { background: none; border: none; color: #e6b34b; font-size: 24px; cursor: pointer; margin: 0 10px; }
+    </style>
+</head>
+<body>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <h3 style="color: #e6b34b; margin-bottom: 30px;">🎧 MUSICKU</h3>
+        <a href="{{ url_for('daftar_lagu', user_type=user_type) }}">🏡 Home</a>
+        <a href="{{ url_for('cari_lagu', user_type=user_type) }}">🔍 Search</a>
+        
+        <hr style="border-color: #333333; margin: 15px 0;">
+        <h4 style="color: #aaaaaa; margin-left: 10px;">Your Library</h4>
+        {% for p in semua_playlist %}
+            <a href="{{ url_for('detail_playlist', playlist_id=p.id, user_type=user_type) }}">🎶 {{ p.nama }}</a>
+        {% endfor %}
+
+        <hr style="border-color: #333333; margin: 15px 0;">
+        {% if user_type != 'premium' %}
+        <a href="{{ url_for('upgrade_premium') }}">⭐ Upgrade Premium</a>
+        {% endif %}
+        <a href="{{ url_for('login') }}" onclick="return confirm('Apakah anda yakin ingin keluar dari MUSICKU?');">➡️ Logout</a>
+    </div>
+    
+    <div class="main-content">
+        
+        <div class="header">
+            <span style="color: #e6b34b; font-weight: bold; margin-right: 20px;">Akun: {{ user_type | upper }}</span> 
+        </div>
+
+        <div class="content">
+            <div class="detail-header">
+                <img src="{{ lagu.cover_url }}" alt="Cover {{ lagu.judul }}" class="detail-cover">
+                <div class="detail-info">
+                    <p>SINGLE</p>
+                    <h1>{{ lagu.judul }}</h1>
+                    <p>Oleh: {{ lagu.penyanyi }} | Durasi: {{ lagu.durasi }}</p>
+                </div>
+            </div>
+            
+            <div class="detail-controls">
+                <a href="{{ url_for('putar_lagu', lagu_id=lagu.id, user_type=user_type) }}">
+                    <button>
+                        {% if lagu_player and lagu_player.id == lagu.id and player.status == 'PLAY' %}
+                            ⏸️ PAUSE
+                        {% else %}
+                            ▶️ PLAY
+                        {% endif %}
+                    </button>
+                </a>
+                <a href="{{ url_for('daftar_lagu', user_type=user_type) }}" style="color: #aaaaaa; margin-left: 20px;">Kembali ke Home</a>
+            </div>
+            
+            {% if lagu_terkait %}
+            <h2 style="margin-top: 50px; font-size: 24px; color: #f0f0f0;">Lagu Lain dari {{ lagu.penyanyi }}</h2>
+            <table class="related-songs-table">
+                <tbody>
+                    {% for related_lagu in lagu_terkait %}
+                    <tr>
+                        <td style="color: #f0f0f0;">{{ related_lagu.judul }}</td>
+                        <td style="color: #aaaaaa;">{{ related_lagu.durasi }}</td>
+                        <td>
+                            <a href="{{ url_for('putar_lagu', lagu_id=related_lagu.id, user_type=user_type) }}" class="play-btn">▶️ Play</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+
+
+</body>
+</html>

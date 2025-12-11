@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lagu.judul }} | MUSICKU Player</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        /* Desain Full-Screen Player Lengkap (CSS SAMA SEPERTI SEBELUMNYA) */
+        body { 
+            background: linear-gradient(180deg, #383838 0%, #121212 100%);
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 20px 80px 20px;
+            min-height: 100vh;
+        }
+
+        .player-container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+        .header-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #aaaaaa;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .header-top .back-btn {
+            font-size: 24px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+        }
+        /* Album Cover */
+        .album-cover {
+            width: 90vw; 
+            max-width: 350px;
+            height: 90vw;
+            max-height: 350px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+        }
+        .album-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        /* Song Info & Actions (Judul, Artis, X, +) */
+        .song-details-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .song-details-bar .main-info {
+            text-align: left;
+        }
+        .song-details-bar .main-info h1 {
+            font-size: 28px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .song-details-bar .main-info p {
+            font-size: 16px;
+            color: #aaaaaa;
+            margin: 0;
+        }
+        .song-details-bar .action-icons span {
+            font-size: 24px;
+            margin-left: 15px;
+            cursor: pointer;
+            color: #aaaaaa;
+        }
+        .song-details-bar .action-icons .add-btn {
+            color: #e6b34b;
+        }
+        /* Progress Bar */
+        .progress-area {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background-color: #555555;
+            border-radius: 2px;
+            margin-bottom: 5px;
+            display: flex;
+            cursor: pointer; /* Agar bisa diklik */
+        }
+        .progress-bar-fill {
+            width: 0%; 
+            height: 100%;
+            background-color: #e6b34b;
+            border-radius: 2px;
+        }
+        .time-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #aaaaaa;
+        }
+        /* Main Controls */
+        .main-controls {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: color 0.1s;
+            text-decoration: none;
+        }
+        .control-btn i {
+            font-size: 35px;
+            color: #aaaaaa;
+        }
+        .play-pause-lg i {
+            font-size: 70px !important; 
+            color: #e6b34b;
+        }
+        .control-btn:hover i {
+            color: #e6b34b;
+        }
+        /* Related Section */
+        .related-section {
+            width: 100%;
+            max-width: 450px;
+            padding-top: 20px;
+            border-top: 1px solid #333333;
+        }
+        .related-section h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .related-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .related-item:hover {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        .related-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .related-info {
+            flex-grow: 1;
+            text-align: left;
+        }
+        .related-info p {
+            margin: 0;
+            font-size: 14px;
+            color: white;
+        }
+        .related-info .artist {
+            color: #aaaaaa;
+        }
+        .related-play-btn {
+            font-size: 24px;
+            color: #e6b34b;
+            text-decoration: none;
+        }
+        /* Tombol kembali ke home di bagian bawah */
+        .back-to-home-btn {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    
+    {% if lagu_player and lagu_player.id == lagu.id and lagu.audio_path %}
+        <audio id="audioPlayer" src="{{ url_for('static', filename='audio/' + lagu.audio_path) }}" preload="auto"></audio>
+    {% endif %}
+
+
+    <div class="player-container">
+        
+        <div class="header-top">
+            <a href="{{ url_for('daftar_lagu', user_type=user_type) }}" class="back-btn" title="Kembali ke Home">
+                <i class="fas fa-chevron-down"></i> 
+            </a>
+            <div style="flex-grow: 1; text-align: center;">Radio Perunggu</div> 
+            <a href="#"><i class="fas fa-ellipsis-h" style="color: white; font-size: 20px;"></i></a>
+        </div>
+
+        <div class="album-cover">
+            <img src="{{ lagu.cover_url }}" alt="Cover Lagu">
+        </div>
+
+        <div class="song-details-bar">
+            <div class="main-info">
+                <h1>{{ lagu.judul }}</h1>
+                <p>{{ lagu.penyanyi }}</p>
+            </div>
+            <div class="action-icons">
+                <span title="Tambahkan ke Playlist" class="add-btn">➕</span> 
+            </div>
+        </div>
+
+        <div class="progress-area">
+            <div id="progressBarContainer" class="progress-bar-container">
+                <div id="progressBarFill" class="progress-bar-fill"></div>
+            </div>
+            <div class="time-labels">
+                <span id="currentTime">0:00</span> 
+                <span id="durationTime">{{ lagu.durasi }}</span>
+            </div>
+        </div>
+
+        <div class="main-controls">
+            <a href="#" class="control-btn" title="Acak"><i class="fas fa-random"></i></a>
+            
+            <a href="#" class="control-btn" title="Sebelumnya"><i class="fas fa-step-backward"></i></a>
+            
+            {% set next_action = 'PLAY' %}
+            {% if lagu_player and lagu_player.id == lagu.id and player.status == 'PLAY' %}
+                {% set next_action = 'PAUSE' %}
+            {% endif %}
+
+            <a href="{{ url_for('kontrol_player_view', lagu_id=lagu.id, aksi=next_action, user_type=user_type) }}" class="play-pause-lg" title="{{ next_action }}">
+                <i id="playPauseIcon" class="fas {% if next_action == 'PAUSE' %}fa-pause-circle{% else %}fa-play-circle{% endif %}"></i>
+            </a>
+            
+            <a href="#" class="control-btn" title="Berikutnya"><i class="fas fa-step-forward"></i></a>
+            
+            <a href="#" class="control-btn" title="Ulangi"><i class="fas fa-redo-alt"></i></a>
+        </div>
+        
+        <div class="back-to-home-btn">
+             <a href="{{ url_for('daftar_lagu', user_type=user_type) }}" style="color: #aaaaaa; text-decoration: none;">
+                Kembali ke Home
+            </a>
+        </div>
+
+    </div>
+    
+    <div class="related-section">
+        <h3>Related Terkait</h3>
+        {% for related in lagu_terkait %}
+            <div class="related-item">
+                <img src="{{ related.cover_url }}" alt="Cover">
+                <div class="related-info">
+                    <p style="font-weight: 600;">{{ related.judul }}</p>
+                    <p class="artist">{{ related.penyanyi }}</p>
+                </div>
+                <a href="{{ url_for('putar_lagu', lagu_id=related.id, user_type=user_type) }}" class="related-play-btn">
+                    <i class="fas fa-play"></i>
+                </a>
+            </div>
+        {% endfor %}
+        {% if not lagu_terkait %}
+            <p style="color: #aaaaaa;">Tidak ada lagu terkait yang ditemukan.</p>
+        {% endif %}
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('audioPlayer');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const currentTimeDisplay = document.getElementById('currentTime');
+            const durationTimeDisplay = document.getElementById('durationTime');
+            const progressBarContainer = document.getElementById('progressBarContainer');
+
+            // Fungsi utilitas untuk format waktu
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = Math.floor(seconds % 60);
+                const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+                return `${minutes}:${formattedSeconds}`;
+            }
+            
+            // Logika Pemutaran Audio
+            if (audio) {
+                const playerStatus = "{{ player.status }}";
+                const currentSongId = "{{ lagu_player.id }}";
+                const thisSongId = "{{ lagu.id }}";
+
+                // Inisiasi awal Play/Pause berdasarkan status backend
+                if (playerStatus === 'PLAY' && currentSongId === thisSongId) {
+                    audio.play().catch(error => {
+                        console.log("Auto-play diblokir. Tekan tombol Play untuk memulai.", error);
+                    });
+                } else {
+                    audio.pause();
+                }
+
+                // Event Listener untuk Progress Bar dan Timer
+                audio.addEventListener('timeupdate', function() {
+                    if (!isNaN(audio.duration) && audio.duration > 0) {
+                        const progress = (audio.currentTime / audio.duration) * 100;
+                        progressBarFill.style.width = progress + '%';
+                        currentTimeDisplay.textContent = formatTime(audio.currentTime);
+                        
+                        // Update Durasi jika baru dimuat
+                        if (durationTimeDisplay.textContent === "0:00" || durationTimeDisplay.textContent === "{{ lagu.durasi }}") {
+                            durationTimeDisplay.textContent = formatTime(audio.duration);
+                        }
+                    }
+                });
+
+                // Klik pada Progress Bar untuk seek (memajukan/mundurkan lagu)
+                progressBarContainer.addEventListener('click', function(e) {
+                    if (!isNaN(audio.duration) && audio.duration > 0) {
+                        const rect = progressBarContainer.getBoundingClientRect();
+                        const clickPosition = e.clientX - rect.left; // Posisi klik dari kiri bar
+                        const barWidth = rect.width;
+                        const percentage = clickPosition / barWidth;
+                        const newTime = audio.duration * percentage;
+                        audio.currentTime = newTime;
+                    }
+                });
+                
+                // Event saat audio selesai
+                audio.addEventListener('ended', function() {
+                    // Di sini seharusnya ada logika untuk memicu lagu berikutnya (Next Song)
+                    // Untuk saat ini, kita akan reset tampilan ke 0:00 dan status PAUSED
+                    window.location.href = "{{ url_for('kontrol_player_view', lagu_id=lagu.id, aksi='PAUSE', user_type=user_type) }}";
+                });
+            } else {
+                // Jika tidak ada tag audio (misal: lagu.audio_path kosong)
+                durationTimeDisplay.textContent = "{{ lagu.durasi }}";
+            }
+        });
+    </script>
+</body>
+</html>

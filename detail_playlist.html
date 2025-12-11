@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSICKU - {{ playlist.nama }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* AESTHETIC MUSIC THEME CSS */
+        body { background-color: #1c1c1c; color: #f0f0f0; font-family: 'Poppins', sans-serif; margin: 0; padding-bottom: 80px; }
+        .main-layout { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+        .sidebar { background-color: #111111; padding: 20px 10px; border-right: 1px solid #333333; }
+        .sidebar a { color: #aaaaaa; text-decoration: none; display: block; padding: 10px; border-radius: 5px; }
+        .sidebar a:hover { background-color: #2a2a2a; color: #f0f0f0; }
+        
+        .header { background-color: #111111; padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #333333; }
+        .header span { color: #e6b34b; font-weight: bold; margin-right: 20px; }
+        
+        .content { padding: 30px; }
+        .section-title { font-size: 32px; font-weight: 700; margin-top: 30px; margin-bottom: 15px; color: #f0f0f0; }
+        
+        /* PLAYLIST HEADER BARU */
+        .playlist-header-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            background: linear-gradient(180deg, rgba(230, 179, 75, 0.2) 0%, transparent 100%);
+            border-radius: 8px;
+        }
+        .playlist-cover {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            margin-right: 30px;
+            border-radius: 8px;
+        }
+        .playlist-meta h1 {
+            font-size: 48px;
+            margin: 0;
+            line-height: 1.1;
+        }
+        .playlist-meta p {
+            color: #aaaaaa;
+            margin-top: 5px;
+        }
+
+
+        /* LIST LAGU PADAT (Mirip Item Spotify) */
+        .song-list-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #2a2a2a;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .song-list-item:hover {
+            background-color: #242424;
+        }
+        .song-list-item img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .song-list-info {
+            flex-grow: 1;
+        }
+        .song-list-info .title {
+            font-weight: 600;
+            color: #f0f0f0;
+        }
+        .song-list-info .artist {
+            font-size: 13px;
+            color: #aaaaaa;
+        }
+
+        .item-duration {
+            color: #aaaaaa;
+            font-size: 14px;
+            margin-right: 15px;
+        }
+        .item-play-btn {
+            color: #e6b34b;
+            font-size: 24px;
+            text-decoration: none;
+        }
+
+        /* Delete Button */
+        .delete-playlist-btn { background: #9d3e3e; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; transition: background-color 0.2s; }
+        .delete-playlist-btn:hover { background: #8b3434; }
+
+        .player-bar { background-color: #111111; border-top: 1px solid #333333; position: fixed; bottom: 0; left: 0; width: 100%; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; height: 80px; z-index: 20; }
+        .player-info { display: flex; align-items: center; }
+        .player-cover { width: 60px; height: 60px; object-fit: cover; margin-right: 15px; }
+        .player-controls button { background: none; border: none; color: #e6b34b; font-size: 24px; cursor: pointer; margin: 0 10px; }
+    </style>
+</head>
+<body>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <h3 style="color: #e6b34b; margin-bottom: 30px;">🎧 MUSICKU</h3>
+        <a href="{{ url_for('daftar_lagu', user_type=user_type) }}">🏡 Home</a>
+        <a href="{{ url_for('cari_lagu', user_type=user_type) }}">🔍 Search</a>
+        
+        <hr style="border-color: #333333; margin: 15px 0;">
+        <h4 style="color: #aaaaaa; margin-left: 10px;">Your Library</h4>
+        
+        {% for p in playlist.query.all() %}
+            <a href="{{ url_for('detail_playlist', playlist_id=p.id, user_type=user_type) }}">🎶 {{ p.nama }}</a>
+        {% endfor %}
+
+        <hr style="border-color: #333333; margin: 15px 0;">
+        {% if user_type != 'premium' %}
+        <a href="{{ url_for('upgrade_premium', user_type=user_type) }}">⭐ Upgrade Premium</a>
+        {% endif %}
+        <a href="{{ url_for('login') }}" onclick="return confirm('Apakah anda yakin ingin keluar dari MUSICKU?');">➡️ Logout</a>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <span style="color: #e6b34b; font-weight: bold; margin-right: 20px;">Playlist Detail</span> 
+        </div>
+
+        <div class="content">
+            
+            <div class="playlist-header-info">
+                {% set cover_url = playlist.daftar_lagu[0].cover_url if playlist.daftar_lagu else 'https://via.placeholder.com/150/5e2079/ffffff?text=PL' %}
+                <img src="{{ cover_url }}" alt="Playlist Cover" class="playlist-cover">
+                
+                <div class="playlist-meta">
+                    <p style="text-transform: uppercase; font-size: 14px;">Playlist</p>
+                    <h1>{{ playlist.nama }}</h1>
+                    <p>MUSICKU | {{ playlist.jumlah_lagu }} Lagu</p>
+                    
+                    <form method="POST" action="{{ url_for('hapus_playlist', playlist_id=playlist.id, user_type=user_type) }}" style="display: inline;">
+                        <button type="submit" onclick="return confirm('Yakin ingin menghapus playlist ini?');" class="delete-playlist-btn">🗑️ Hapus Playlist</button>
+                    </form>
+                </div>
+            </div>
+            
+            {% if playlist.daftar_lagu %}
+                {% for lagu in playlist.daftar_lagu %}
+                <div class="song-list-item" onclick="window.location.href='{{ url_for('detail_lagu', lagu_id=lagu.id, user_type=user_type) }}'">
+                    <img src="{{ lagu.cover_url }}" alt="Cover">
+                    <div class="song-list-info">
+                        <p class="title">{{ lagu.judul }}</p>
+                        <p class="artist">{{ lagu.penyanyi }}</p>
+                    </div>
+                    <span class="item-duration">{{ lagu.durasi }}</span>
+                    <a href="{{ url_for('putar_lagu', lagu_id=lagu.id, user_type=user_type) }}" class="item-play-btn" onclick="event.stopPropagation();">
+                        ▶️
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #aaaaaa;">Playlist ini masih kosong. Tambahkan lagu dari halaman Home!</p>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

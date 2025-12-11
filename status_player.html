@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Status Player</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="header">
+        <h1>🔊 Status Pemutar</h1>
+        <div class="menu-utama">
+            <a href="{{ url_for('daftar_lagu') }}">Kembali ke Daftar Lagu</a>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <h2>STATUS SAAT INI: <span class="status-{{ player.status.lower() }}">{{ player.status }}</span></h2>
+        
+        {% if lagu %}
+        <h3>Lagu: {{ lagu.judul }} ({{ lagu.penyanyi }})</h3>
+        {% else %}
+        <h3>Tidak Ada Lagu yang Diputar</h3>
+        {% endif %}
+
+        <div class="player-controls">
+            <a href="{{ url_for('kontrol_player', aksi='PLAY') }}" class="control-btn">▶️ PLAY</a>
+            <a href="{{ url_for('kontrol_player', aksi='PAUSE') }}" class="control-btn">⏸️ PAUSE</a>
+            <a href="{{ url_for('kontrol_player', aksi='STOP') }}" class="control-btn">⏹️ STOP</a>
+        </div>
+    </div>
+</body>
+</html>

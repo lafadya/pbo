@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Upgrade ke Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background: linear-gradient(135deg, #121212 0%, #303030 100%);
+            color: #f0f0f0; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .upgrade-box { 
+            background-color: rgba(36, 36, 36, 0.9); 
+            padding: 50px 40px; 
+            border-radius: 15px; 
+            text-align: center; 
+            width: 400px; 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); 
+            border: 1px solid #444;
+        }
+        .upgrade-box h1 { 
+            color: #e6b34b; /* Emas */
+            margin-bottom: 30px; 
+            font-size: 32px; 
+            font-weight: 700;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin: 30px 0;
+        }
+        .feature-list li {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #f0f0f0;
+        }
+        .price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #e6b34b; /* Emas */
+            margin: 30px 0;
+        }
+        .action-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 500px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-buy { 
+            background-color: #e6b34b; 
+            color: #111111;
+            margin-bottom: 15px;
+        }
+        .btn-buy:hover {
+            background-color: #d89f3a;
+            transform: translateY(-1px);
+        }
+        .link-cancel {
+            color: #aaaaaa;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .link-cancel:hover {
+            color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="upgrade-box">
+        <h1>✨ UPGRADE KE PREMIUM ✨</h1>
+        
+        <p style="color: #aaaaaa;">Dapatkan akses tanpa batas ke semua fitur MUSICKU!</p>
+
+        <ul class="feature-list">
+            <li>✅ Dengarkan tanpa iklan</li>
+            <li>✅ Kualitas audio HD</li>
+            <li>✅ Download lagu (Simulasi)</li>
+        </ul>
+
+        <p class="price">Hanya Rp 49.900 / bulan</p>
+        
+        <a href="{{ url_for('payment') }}" style="text-decoration: none;">
+            <button class="action-button btn-buy">BAYAR SEKARANG (SIMULASI)</button>
+        </a>
+
+        <a href="{{ url_for('daftar_lagu', user_type='user') }}" class="link-cancel">
+            ❌ Pilih User Free / Batal
+        </a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Login MUSICKU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* AESTHETIC LOGIN THEME - POPPINS & GOLD ACCENT */
+        body { 
+            background: linear-gradient(135deg, #121212 0%, #303030 100%); 
+            color: #f0f0f0; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        
+        .login-box { 
+            background-color: rgba(36, 36, 36, 0.9); 
+            padding: 50px 40px; 
+            border-radius: 15px; 
+            text-align: center; 
+            width: 380px; 
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); 
+            border: 1px solid #444;
+        }
+
+        .login-box h1 { 
+            color: #e6b34b; /* Aksen Emas */
+            margin-bottom: 40px; 
+            font-size: 32px; 
+            font-weight: 700;
+        }
+        
+        /* INPUT FIELD */
+        .login-box input[type="text"], 
+        .login-box input[type="password"] { 
+            width: 100%; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border: none; 
+            border-radius: 8px; 
+            background-color: #333333; 
+            color: #f0f0f0; 
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+
+        /* TOMBOL UTAMA */
+        .login-box button { 
+            width: 100%; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 500px; 
+            color: #111111; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 30px; 
+        }
+        
+        /* WARNA TOMBOL MASUK */
+        .login-box button[type="submit"] {
+            background-color: #e6b34b; /* Emas */
+        }
+        .login-box button[type="submit"]:hover {
+            background-color: #d89f3a;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>🎧 MUSICKU</h1>
+        {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+
+        <form method="POST">
+            <input type="text" name="username" value="user@test.com" placeholder="Email atau Username">
+            <input type="password" name="password" value="******" placeholder="Password">
+            
+            <input type="hidden" name="user_type" value="user">
+
+            <button type="submit">MASUK</button>
+        </form>
+
+    </div>
+</body>
+</html>

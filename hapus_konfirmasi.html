@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hapus Lagu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="form-card" style="text-align: center;">
+            <h1>⚠️ Konfirmasi Hapus Lagu</h1>
+            <p style="font-size: 1.1em; color: var(--text-color-light);">
+                Anda yakin ingin menghapus lagu:
+                <span style="color: var(--danger-color); font-weight: bold;">"{{ lagu.judul }}"</span> oleh {{ lagu.penyanyi }}?
+            </p>
+            <form method="post" action="{{ url_for('hapus_lagu', lagu_id=lagu.id) }}">
+                <button type="submit" style="background-color: var(--danger-color);">Ya, Hapus Permanen</button>
+                <a href="{{ url_for('daftar_lagu') }}" style="display: block; text-align: center; margin-top: 15px; color: var(--text-color-muted); text-decoration: none;">Batal</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
